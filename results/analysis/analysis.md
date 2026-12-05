@@ -1,6 +1,6 @@
 # Analysis
 
-Descriptive results; F1 in points with 95% bootstrap intervals. Written by `scripts/analysis/report.py`.
+Descriptive results; F1 in points.
 
 ## 1. Skeleton or linking?
 
@@ -9,9 +9,9 @@ The fourth cell (gold skeleton, gold IDs) is the gold query itself.
 
 | Test set | n | model skeleton, our linker | model skeleton, gold IDs | gold skeleton, our linker | gain from gold skeleton | gain from gold IDs |
 |---|---|---|---|---|---|---|
-| lcquad | 997 | 60.6 [57.6, 63.5] | 72.0 [69.2, 74.7] | 85.4 [83.1, 87.5] | +24.8 [22.1, 27.4] | +11.4 [9.5, 13.4] |
-| heldout | 511 | 54.2 [49.9, 58.4] | 63.9 [59.7, 68.0] | 84.9 [81.8, 87.9] | +30.7 [26.8, 34.7] | +9.6 [7.2, 12.2] |
-| qald10 | 373 | 18.2 [14.4, 22.2] | 18.8 [14.9, 22.8] | 83.4 [79.4, 87.1] | +65.1 [60.2, 70.0] | +0.5 [-0.5, 1.6] |
+| lcquad | 997 | 60.6 | 72.0 | 85.4 | +24.8 | +11.4 |
+| heldout | 511 | 54.2 | 63.9 | 84.9 | +30.7 | +9.6 |
+| qald10 | 373 | 18.2 | 18.8 | 83.4 | +65.1 | +0.5 |
 
 ## 2. Right structure, wrong IDs
 
@@ -19,9 +19,9 @@ Each system's query with its i-th entity and i-th property replaced by the i-th 
 
 | Test set | n | E2E-42 | with gold IDs | gain | SPLIT-42 | with gold IDs | gain |
 |---|---|---|---|---|---|---|---|
-| lcquad | 999 | 20.7 [18.2, 23.3] | 86.9 [84.8, 89.0] | +66.2 [63.3, 69.1] | 60.5 [57.6, 63.6] | 86.5 [84.4, 88.5] | +26.0 [23.2, 28.8] |
-| heldout | 512 | 27.6 [23.8, 31.5] | 77.6 [73.9, 81.2] | +50.0 [45.4, 54.6] | 54.1 [49.8, 58.5] | 78.4 [74.8, 81.9] | +24.3 [20.2, 28.4] |
-| qald10 | 374 | 9.8 [6.9, 12.8] | 22.0 [17.9, 26.2] | +12.2 [8.8, 15.7] | 18.2 [14.3, 22.1] | 22.2 [18.0, 26.5] | +4.0 [1.1, 6.9] |
+| lcquad | 999 | 20.7 | 86.9 | +66.2 | 60.5 | 86.5 | +26.0 |
+| heldout | 512 | 27.6 | 77.6 | +50.0 | 54.1 | 78.4 | +24.3 |
+| qald10 | 374 | 9.8 | 22.0 | +12.2 | 18.2 | 22.2 | +4.0 |
 
 ## 3. Structure of the predicted query
 
