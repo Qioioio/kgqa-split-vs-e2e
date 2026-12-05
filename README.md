@@ -13,7 +13,7 @@ The project redoes my BSc final-year project (FYP). The thesis reported 71% exec
 
 ## Results
 
-Mean F1 per question (0-100). Each predicted query and each gold query is executed on the same Wikidata snapshot and the answers are compared. 95% bootstrap intervals for every row are in [`results/tables.md`](results/tables.md).
+Mean F1 per question (0-100). Each predicted query and each gold query is executed on the same Wikidata snapshot and the answers are compared. The full tables are in [`results/tables.md`](results/tables.md).
 
 | System | LC-QuAD 2.0<br>(999 questions) | Held-out structures<br>(512) | QALD-10<br>(374) |
 |---|---|---|---|
@@ -41,37 +41,25 @@ Mean F1 per question (0-100). Each predicted query and each gold query is execut
 - **Claude Sonnet** is `claude-sonnet-5-5` with effort "high", called through the Message Batches API. Sonnet-FS is the per-question mean of two runs (50.2 and 50.9 on LC-QuAD).
 - **E2E-RAG** uses the E2E-42 adapter, which was trained without examples; the examples are added only at inference.
 
-Five comparisons were fixed before the test run. They use a paired bootstrap and are Holm-corrected together:
-
-| Comparison | Test set | Difference | 95% CI | Outcome |
-|---|---|---|---|---|
-| SPLIT vs E2E | LC-QuAD 2.0 | +39.8 | [36.3, 43.3] | better (Holm p < 0.001) |
-| SPLIT vs Sonnet-FS, structures seen in training | LC-QuAD 2.0 without held-out structures (884) | +8.0 | [5.3, 10.7] | not worse (non-inferiority, 3-point margin) |
-| SPLIT-B vs Sonnet-FS, held-out structures | held-out | −22.9 | [−26.5, −19.3] | worse |
-| SPLIT vs Sonnet-FS | QALD-10 | −40.2 | [−45.5, −34.8] | worse |
-| E2E-RAG vs E2E | LC-QuAD 2.0 | +6.5 | [4.1, 8.8] | better |
-
 ### What the numbers say
 
-1. **On questions like the training data, writing names instead of IDs is worth about 40 points**, with both training seeds (+39.8 and +40.9). The two models write a query with the gold structure about equally often (85.8% and 85.3% of questions); they differ in the IDs. Putting the gold IDs into E2E's own queries, by position, raises its score to 86.9. On questions with an entity that never occurs in the training data, E2E scores 7.6 and SPLIT 56.6.
-2. **The gain does not carry over to new structures or to another dataset.** The models trained without the held-out structures never write the structure such a question needs (0 of 512), so SPLIT-B scores 7.0 there and 0.0 on the ORDER BY structures. QALD-10 is a separate benchmark whose questions are not generated from query templates; there SPLIT scores 18.2, Claude Sonnet with eight examples and the same linker 58.3, and the base model without fine-tuning 31.3 (Qwen-FS; SPLIT − Qwen-FS = −13.1 [−18.1, −8.3], a descriptive difference).
+1. **On questions like the training data, writing names instead of IDs is worth about 40 points**, with both training seeds (+39.8 and +40.9). The two models write a query with the gold structure about equally often (85.8% and 85.3% of questions); they differ in the IDs. Putting the gold IDs into E2E's own queries, by position, raises its score to 86.9. On questions with an entity that never occurs in the training data, E2E scores 7.6 and SPLIT 56.6. On the 884 questions without a held-out structure, SPLIT scores 61.0 and Claude Sonnet with eight examples 53.0.
+2. **The gain does not carry over to new structures or to another dataset.** The models trained without the held-out structures never write the structure such a question needs (0 of 512), so SPLIT-B scores 7.0 there and 0.0 on the ORDER BY structures. QALD-10 is a separate benchmark whose questions are not generated from query templates; there SPLIT scores 18.2, Claude Sonnet with eight examples and the same linker 58.3, and the base model without fine-tuning 31.3 (Qwen-FS).
 3. **E2E-RAG's gain is concentrated where the retrieved examples contain the entities of the question**: +20.7 points on the 302 questions whose three examples contain all entities of the gold query, +0.3 on the other 697.
 4. **The thesis recipe scores 4.1 (FYP-plain) and 19.0 (FYP-RAG)** on the clean split. The recipe never teaches the model to stop, and 1,075 of FYP-plain's 1,791 outputs run to the token limit; part of its low score comes from the text that follows the query (a more forgiving cut of the output gives 8.6, see the notes).
 5. **SPLIT is 19 points below GRISP** on the same 999 questions. Of SPLIT's 406 wrong answers on LC-QuAD, the first difference from the gold query is the structure of the skeleton in 34%, a name that is not a label or alias of the gold entity or property in 39%, and a correct name linked to the wrong ID in 26% ([`results/analysis/analysis.md`](results/analysis/analysis.md)).
-
-Only the five planned comparisons are tested; everything else is descriptive.
 
 ### Limitations
 
 - One base model and one training dataset. LC-QuAD 2.0 questions follow about 30 query structures, which favours fine-tuned models on its own test set.
 - Two training seeds for E2E and SPLIT, one for the other fine-tuned models. Claude Sonnet is not deterministic.
 - Wikidata has changed since the datasets were made. Questions whose gold query no longer returns a usable answer are left out: 20 of the 394 QALD-10 questions, and part of the LC-QuAD pool before sampling.
-- Only the first query in a model's output is scored. Claude sometimes writes a query, then a correction and a second query, which is ignored. The second queries were not executed. If every one of them were right, Sonnet-FS (48 and 65 such outputs in its two runs) would gain at most 2.5 points on the questions with seen structures, and the planned comparison there would become +5.4 [2.6, 8.2], with the same outcome. Sonnet-mem without thinking (the "-direct" row in `results/tables.md`; 233 such outputs) could gain up to 14.5 points on LC-QuAD.
+- Only the first query in a model's output is scored. Claude sometimes writes a query, then a correction and a second query, which is ignored. The second queries were not executed. If every one of them were right, Sonnet-FS (48 and 65 such outputs in its two runs) would gain at most 2.5 points on the questions with seen structures, and SPLIT's lead there would shrink from 8.0 to 5.4 points. Sonnet-mem without thinking (the "-direct" row in `results/tables.md`; 233 such outputs) could gain up to 14.5 points on LC-QuAD.
 - Claude Sonnet may have seen the datasets during training. Its queries almost never equal the gold queries used here (0 of 999 on LC-QuAD, 4 of 374 on QALD-10), but these gold queries are Freiburg's rewrites of the originals, so this says little about whether it has seen the original datasets.
 - The linker uses Wikidata's own entity search, whose answers change over time; the answers used here are kept in `results/linking/`.
 - The trained adapters are not part of this repository.
 
-More detail, including where the run departed from the plan and the sensitivity checks, is in [`docs/experiment_notes.md`](docs/experiment_notes.md).
+More detail is in [`docs/experiment_notes.md`](docs/experiment_notes.md).
 
 ## Reproducing
 
@@ -80,11 +68,10 @@ More detail, including where the run departed from the plan and the sensitivity 
 Python 3.11 or later. No GPU, endpoint or API key is needed; each command takes a few minutes.
 
 ```bash
-pip install -e . pytest
+pip install -e .
 python scripts/baselines/grisp_outputs.py   # downloads GRISP's published outputs (4 MB) from its authors' server
 python scripts/evaluate.py                  # results/tables.md, results/summary.json, results/per_question_f1.csv
 python scripts/analysis/report.py           # results/analysis/analysis.md
-python -m pytest                            # includes a check that the committed tables follow from the committed files
 ```
 
 `results/predictions/` has one file per system with, for every test question, the raw model output and the query that was executed. `results/executions.jsonl.gz` has the endpoint's answer to each of the 26,661 distinct queries involved (gold and predicted), keyed by the SHA-256 of the query text, and `results/run_info.json` records the run that produced them. GRISP's outputs are not redistributed here; without them, the two scripts write the same files minus the GRISP rows.
@@ -116,7 +103,6 @@ src/kgqa/     cleaning, skeletons, prompts, post-processing, linking, execution,
 scripts/      one script per pipeline step; baselines/ and analysis/
 results/      predictions, execution results, per-question scores, tables, analysis
 docs/         experiment notes; the local QLever endpoint
-tests/        unit tests and consistency checks of the released files
 ```
 
 ## About this repository
