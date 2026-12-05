@@ -14,7 +14,7 @@ The Freiburg versions differ from the originals in the SPARQL text (rewritten to
 
 | File | Contents |
 |---|---|
-| `test_questions.jsonl` | The 1,791 test questions with their gold queries: 1,397 from LC-QuAD 2.0 and the 394 of the QALD-10 test set. `question_source` is `paraphrase` for the 27 LC-QuAD questions whose original text was unusable and was replaced by the first paraphrase. `structure` is the number of the query structure (LC-QuAD only). The order of the file is the order used in the bootstrap. |
+| `test_questions.jsonl` | The 1,791 test questions with their gold queries: 1,397 from LC-QuAD 2.0 and the 394 of the QALD-10 test set. `question_source` is `paraphrase` for the 27 LC-QuAD questions whose original text was unusable and was replaced by the first paraphrase. `structure` is the number of the query structure (LC-QuAD only). |
 | `splits/test_sets.json` | Which LC-QuAD questions belong to which test set: `lcquad` (1,000), `lcquad_control` (the 885 of them without a held-out structure), `heldout_comp` (385), `heldout_zero` (127). 115 questions are in both `lcquad` and a held-out list. |
 | `splits/structures.json` | The 35 query structures of the raw training set, most frequent first, with question type, number of training questions, and number of questions in the test pool and in the 1,000. Four of them occur once and are broken queries. |
 | `splits/subgroups.json` | Two partitions of the 1,000 questions used in the subgroup analysis (`scripts/analysis/subgroups.py`). |
